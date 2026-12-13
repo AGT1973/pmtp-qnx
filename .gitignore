@@ -1,7 +1,9 @@
-# Build artifacts
+# Build artifacts & local media exports
 build/
+media/
 *.o
 *.out
+*.mp4
 
 # QNX VM images, SSH keys, and runtime logs (NEVER commit)
 qnx_vm/

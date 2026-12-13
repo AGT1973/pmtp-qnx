@@ -2,7 +2,9 @@
 
 **Deterministic, lock-free, zero-copy tensor and Stiefel-manifold state transfer across isolated QNX Neutrino 8.0 processes — enforced by the microkernel's MMU (`SHM_ANON` + `SHMCTL_SEAL` + PID-scoped `O_RDONLY` handles) with zero syscalls on the hot path.**
 
-> **Target Track:** QNX Hackathon (Devpost) — *Best Overall* + *Best Codelab / Tutorial* (see [CODELAB.md](CODELAB.md))  
+> **Target Track:** QNX Global Hackathon 2026 (Devpost) — *Low-Level Software* + *Best Use of QNX-Specific Technologies* + *Best Codelab / Tutorial* (see [CODELAB.md](CODELAB.md))  
+> **Demo Video (2:46, 1080p):** https://youtu.be/9hSJeTr-nek  
+> **Devpost Submission:** https://devpost.com/software/pmtp-qnx-capability-scoped-zero-copy-tensor-ipc-for-qnx-8-0  
 > **Author:** Ariel García Traba — *Independent Research / POLYDIM-EinsofOS Research Initiative*  
 > **Targets Compiled & Verified:** `x86_64` (live QNX Neutrino 8.0.0 execution) & `aarch64le` (cross-compiled with QNX SDP 8.0 `qcc`)
 
