@@ -1,0 +1,17 @@
+# Build artifacts
+build/
+*.o
+*.out
+
+# QNX VM images, SSH keys, and runtime logs (NEVER commit)
+qnx_vm/
+*.vmdk
+*id_ed25519*
+*id_rsa*
+*.log
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
