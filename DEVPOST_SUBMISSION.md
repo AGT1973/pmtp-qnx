@@ -47,4 +47,8 @@ We wanted to bring **PMTP (Phantom Memory Transfer Protocol)** — originally de
 ## What's Next
 - Bare-metal benchmarks on **Raspberry Pi 4 (`aarch64le`)** and automotive SoCs using the already cross-compiled `pmtp_qnx_bench_aarch64` binary.
 - Multi-consumer fan-out (1 producer → N isolated safety-rated subscribers sharing one sealed ring).
-- Direct ROS 2 / QNX sensor-fusion adapter for LiDAR + latent world-model tensors.
+- **Direct ROS 2 / QNX sensor-fusion adapter** for LiDAR + latent world-model tensors.
+
+## Update (Verified Live IBM Quantum → QNX 8.0 Bridge)
+- **Repository:** https://github.com/AGT1973/pmtp-qnx
+- **Live IBM Quantum (`ibm_fez`, 156Q Heron) → QNX 8.0 Stiefel Bridge:** Measured an 8-qubit GHZ circuit (`job_id: dcg2a58m0k8s738oiu1g`, `2048` shots, `GHZ_Z = 0.8745`, `X_even_parity = 0.8745`), ingested the `16,384 B` raw `D=256` QPU tensor (`docs/ibm_fez_st8_256.bin`) directly inside QNX Neutrino 8.0, retracted `RawInputDefect = 1.516892e+02` → `3.189114e-16`, and transferred it over the `SHM_ANON + SHMCTL_SEAL + O_RDONLY` ring at `13.45 µs` `p50` (**`15.40×`** lower op latency and **`13.54×`** higher throughput than `MsgSend`, `Retries = 0`, `MaxStiefelDefect = 3.189e-16`, `QNX_QPU_BRIDGE_EXIT_CODE = 0`; raw log in `docs/qnx8_ibm_fez_bridge_run.txt`).

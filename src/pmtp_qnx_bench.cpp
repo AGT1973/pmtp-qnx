@@ -41,6 +41,34 @@ inline std::uint64_t steady_ns() noexcept {
 #endif
 }
 
+inline bool prepare_stiefel_input(double* mat, std::size_t D, std::size_t k, const char* qpu_bin_path) noexcept {
+  if (!qpu_bin_path || qpu_bin_path[0] == '\0') {
+    return pmtp::stiefel::generate_stiefel_state(mat, D, k, 20261213ULL);
+  }
+  std::FILE* fp = std::fopen(qpu_bin_path, "rb");
+  if (!fp) {
+    std::fprintf(stderr, "[QPU-BRIDGE ERROR] Cannot open %s\n", qpu_bin_path);
+    return false;
+  }
+  const std::size_t need_elems = D * k;
+  const std::size_t got = std::fread(mat, sizeof(double), need_elems, fp);
+  std::fclose(fp);
+  if (got != need_elems) {
+    std::fprintf(stderr, "[QPU-BRIDGE ERROR] Expected %zu doubles, read %zu from %s\n", need_elems, got, qpu_bin_path);
+    return false;
+  }
+  const double raw_defect = pmtp::stiefel::frobenius_orthogonality_defect(mat, D, k);
+  if (!pmtp::stiefel::polar_retract(mat, D, k)) {
+    std::fprintf(stderr, "[QPU-BRIDGE ERROR] polar_retract failed on %s\n", qpu_bin_path);
+    return false;
+  }
+  const double post_defect = pmtp::stiefel::frobenius_orthogonality_defect(mat, D, k);
+  std::printf("[QPU-BRIDGE] Loaded %zu B from %s | RawInputDefect=%.6e -> RetractedStiefelDefect=%.6e\n",
+              need_elems * sizeof(double), qpu_bin_path, raw_defect, post_defect);
+  std::fflush(stdout);
+  return true;
+}
+
 struct WireTensorHeader {
   std::uint64_t send_ns;
   std::uint32_t dim_d;
@@ -227,7 +255,8 @@ int run_qnx_msgsend_baseline(std::size_t D, std::size_t k, std::size_t iters, Be
   return (WIFEXITED(status) && WEXITSTATUS(status) == 0 && received == total_msgs) ? 0 : 1;
 }
 
-int run_qnx_multiprocess_bench(std::size_t D, std::size_t k, std::size_t iters, BenchMetrics* out_metrics) {
+int run_qnx_multiprocess_bench(std::size_t D, std::size_t k, std::size_t iters, const char* qpu_bin_path,
+                               BenchMetrics* out_metrics) {
   constexpr const char* kServiceName = "pmtp_qnx_v3_bus";
   constexpr std::size_t kWarmup = 32;
   const std::size_t total_frames = kWarmup + iters;
@@ -409,8 +438,8 @@ int run_qnx_multiprocess_bench(std::size_t D, std::size_t k, std::size_t iters, 
   auto* mat = reinterpret_cast<double*>(
       reinterpret_cast<std::byte*>(tx_buf.data()) + sizeof(WireTensorHeader));
 
-  if (!pmtp::stiefel::generate_stiefel_state(mat, D, k, 20261213ULL)) {
-    std::fprintf(stderr, "[PRODUCER ERROR] generate_stiefel_state failed\n");
+  if (!prepare_stiefel_input(mat, D, k, qpu_bin_path)) {
+    std::fprintf(stderr, "[PRODUCER ERROR] prepare_stiefel_input failed\n");
     close(metrics_pipe[0]);
     name_detach(attach, 0);
     ring.close_ring();
@@ -459,7 +488,7 @@ int run_qnx_multiprocess_bench(std::size_t D, std::size_t k, std::size_t iters, 
 #else
 
 // Portable single-process / host verification mode (Linux/Windows host test before QNX target deploy)
-int run_host_verification_bench(std::size_t D, std::size_t k, std::size_t iters) {
+int run_host_verification_bench(std::size_t D, std::size_t k, std::size_t iters, const char* qpu_bin_path) {
   const std::size_t tensor_bytes = D * k * sizeof(double);
   const std::size_t payload_bytes = sizeof(WireTensorHeader) + tensor_bytes;
   const std::uint32_t slots = 64;
@@ -494,8 +523,8 @@ int run_host_verification_bench(std::size_t D, std::size_t k, std::size_t iters)
   auto* mat = reinterpret_cast<double*>(
       reinterpret_cast<std::byte*>(tx_buf.data()) + sizeof(WireTensorHeader));
 
-  if (!pmtp::stiefel::generate_stiefel_state(mat, D, k, 20261213ULL)) {
-    std::fprintf(stderr, "[ERROR] generate_stiefel_state failed\n");
+  if (!prepare_stiefel_input(mat, D, k, qpu_bin_path)) {
+    std::fprintf(stderr, "[ERROR] prepare_stiefel_input failed\n");
     return 1;
   }
   const double prod_defect = pmtp::stiefel::frobenius_orthogonality_defect(mat, D, k);
@@ -535,6 +564,7 @@ int main(int argc, char** argv) {
   const std::size_t D = (argc > 1) ? static_cast<std::size_t>(std::strtoull(argv[1], nullptr, 10)) : 256;
   const std::size_t k = (argc > 2) ? static_cast<std::size_t>(std::strtoull(argv[2], nullptr, 10)) : 8;
   const std::size_t iters = (argc > 3) ? static_cast<std::size_t>(std::strtoull(argv[3], nullptr, 10)) : 2000;
+  const char* qpu_bin_path = (argc > 4) ? argv[4] : nullptr;
 
   std::printf("=== PMTP-QNX v3 Sealed Ring + Stiefel St(%zu, %zu) Head-to-Head Benchmark (iters=%zu) ===\n",
               k, D, iters);
@@ -543,7 +573,7 @@ int main(int argc, char** argv) {
   BenchMetrics pmtp_m{};
   const int rc_msg = run_qnx_msgsend_baseline(D, k, iters, &msg_m);
   if (rc_msg != 0) return rc_msg;
-  const int rc_pmtp = run_qnx_multiprocess_bench(D, k, iters, &pmtp_m);
+  const int rc_pmtp = run_qnx_multiprocess_bench(D, k, iters, qpu_bin_path, &pmtp_m);
   if (rc_pmtp != 0) return rc_pmtp;
 
   const double bw_speedup = (msg_m.throughput_gbs > 0.0) ? (pmtp_m.throughput_gbs / msg_m.throughput_gbs) : 0.0;
@@ -558,6 +588,6 @@ int main(int argc, char** argv) {
   std::fflush(stdout);
   return 0;
 #else
-  return run_host_verification_bench(D, k, iters);
+  return run_host_verification_bench(D, k, iters, qpu_bin_path);
 #endif
 }

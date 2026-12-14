@@ -64,6 +64,14 @@ Every benchmark run executes two active adversarial proofs against the QNX Neutr
 | `[SECURITY #1]` Privilege Escalation | Consumer calls `shm_open_handle(handle, O_RDWR)` on a producer-minted `O_RDONLY` handle | Rejected by kernel: `errno=13 (Permission denied)` | **PASS** |
 | `[SECURITY #2]` Handle Replay Attack | Consumer attempts to reuse an already-consumed single-use `shm_handle_t` | Rejected by kernel: `errno=3 (No such process)` | **PASS** |
 
+### 3. Live IBM Quantum (`ibm_fez` 156Q Heron) → QNX 8.0 Bridge Verification
+
+An 8-qubit GHZ state (`2^8 = 256` basis states = `D = 256` in `St(8, 256)`) was measured on real **IBM Quantum `ibm_fez` (156Q Heron)** hardware (`job_id: dcg2a58m0k8s738oiu1g`, `2048` shots, `GHZ_Z(0^8+1^8) = 0.8745`, `X_even_parity = 0.8745`), exported to [docs/ibm_fez_st8_256.bin](docs/ibm_fez_st8_256.bin) ([metadata](docs/ibm_fez_qpu_st8_256.json)), and ingested live inside QNX Neutrino 8.0 (`pmtp_qnx_bench_x86_64 256 8 2000 /tmp/ibm_fez_st8_256.bin`, raw log: [docs/qnx8_ibm_fez_bridge_run.txt](docs/qnx8_ibm_fez_bridge_run.txt)):
+
+- **QNX-Side Polar Retraction (`Neumaier + DGKS + Newton-Schulz`):** `RawInputDefect = 1.516892e+02` → `RetractedStiefelDefect = 3.189114e-16`
+- **QNX 8.0 Sealed Ring IPC (`N=2000`, `16,408 B`):** `PMTP_Read_p50 = 13.45 µs` vs. `MsgSend_p50 = 207.07 µs` (**`15.40×`** lower op latency, **`13.54×`** throughput speedup, `Retries = 0`, `MaxStiefelDefect = 3.189e-16`, `QNX_QPU_BRIDGE_EXIT_CODE = 0`)
+- **Microkernel Red-Team Proofs:** `O_RDWR` escalation rejected (`errno=13: Permission denied`), handle replay rejected (`errno=3: No such process`).
+
 ---
 
 ## Repository Structure

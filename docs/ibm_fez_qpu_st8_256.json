@@ -1,0 +1,40 @@
+{
+  "job_id": "dcg2a58m0k8s738oiu1g",
+  "backend": "ibm_fez",
+  "processor_family": "Heron (156Q)",
+  "shots": 2048,
+  "ghz_z_00000000": 0.4296875,
+  "ghz_z_11111111": 0.44482421875,
+  "ghz_z_fidelity": 0.87451171875,
+  "x_even_parity": 0.87451171875,
+  "unique_z_states": 35,
+  "unique_x_states": 243,
+  "top_5_z": [
+    [
+      "11111111",
+      911
+    ],
+    [
+      "00000000",
+      880
+    ],
+    [
+      "11000000",
+      24
+    ],
+    [
+      "11101111",
+      23
+    ],
+    [
+      "00111111",
+      19
+    ]
+  ],
+  "tensor_file": "docs/ibm_fez_st8_256.bin",
+  "tensor_bytes": 16384,
+  "shape_col_major": [
+    256,
+    8
+  ]
+}

@@ -1,0 +1,16 @@
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:857MB/1023MB BootTime:Dec 14 17:29:51 UTC 2026
+Processes: 21, Threads: 112
+Processor1: 686 AMD 686 F6M6S3 3592MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 3592MHz FPU 
+=== PMTP-QNX v3 Sealed Ring + Stiefel St(8, 256) Head-to-Head Benchmark (iters=2000) ===
+[BENCH] QNX-8.0-Native-MsgSend-Copy        | N=2000 | Payload=16408 B | op_p50=207068.0 ns | op_p99=903196.0 ns | op_p99.9=5809647.0 ns | avg=271233.8 ns/frame | SustainedBW=0.060 GB/s (60.5 MB/s) | Retries=0 | MaxStiefelDefect=1.281e-16
+[SECURITY #1] QNX microkernel O_RDWR rejection on O_RDONLY handle: PASS (errno=13: Permission denied)
+[SECURITY #2] QNX microkernel single-use handle anti-replay: PASS (errno=3: No such process)
+[QPU-BRIDGE] Loaded 16384 B from /tmp/ibm_fez_st8_256.bin | RawInputDefect=1.516892e+02 -> RetractedStiefelDefect=3.189114e-16
+[PRODUCER] St(8, 256) prepared | ProducerStiefelDefect=3.189e-16 | RingBytes=33820672
+[BENCH] PMTP-QNX-8.0-ZeroCopy-Ring         | N=2000 | Payload=16408 B | op_p50=13447.0 ns | op_p99=32661.0 ns | op_p99.9=827420.0 ns | avg=20031.1 ns/frame | SustainedBW=0.819 GB/s (819.1 MB/s) | Retries=0 | MaxStiefelDefect=3.189e-16
+[BENCH] PMTP-QNX-8.0-Producer-Publish      | N=2000 | Payload=16408 B | op_p50=14276.0 ns | op_p99=74680.0 ns | op_p99.9=775916.0 ns | avg=20064.9 ns/frame | SustainedBW=0.818 GB/s (817.7 MB/s) | Retries=0 | MaxStiefelDefect=3.189e-16
+[HEAD-TO-HEAD] St(8,256) | MsgSend_p50=207068.0 ns vs PMTP_Read_p50=13447.0 ns (15.40x lower op latency) | MsgSend_BW=0.060 GB/s vs PMTP_BW=0.819 GB/s (13.54x throughput speedup | 13.54x lower avg frame period) | MaxStiefelDefect=3.189e-16
+QNX_QPU_BRIDGE_EXIT_CODE=0
